@@ -1,0 +1,5 @@
+# Created at 2569-12-08T16:20:02.945
+Boot Manifest-JAR contains absolute paths in classpath 'D:\eyejang\junit-demo\target\test-classes'
+Hint: <argLine>-Djdk.net.URLClassPath.disableClassPathURLCheck=true</argLine>
+'other' has different root
+
