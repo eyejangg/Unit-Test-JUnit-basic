@@ -102,7 +102,7 @@ BUILD SUCCESS
 
 ### 2. Rectangle
 
-คลาสเพิ่มเติมสำหรับฝึกทดสอบค่าทศนิยม (`double`) และ validation
+คลาสเพิ่มเติมสำหรับคำนวณพื้นที่สี่เหลี่ยมผืนผ้า ใช้ฝึกทดสอบค่าทศนิยม (`double`), `@ParameterizedTest`, `assertAll` และการ validate ข้อมูลด้วย `assertThrows`
 
 | เมธอด | หน้าที่ |
 | ----- | ------- |
@@ -110,6 +110,165 @@ BUILD SUCCESS
 | `perimeter()` | เส้นรอบรูป = 2 × (กว้าง + ยาว) |
 | `isSquare()` | ตรวจสอบว่าเป็นสี่เหลี่ยมจัตุรัสหรือไม่ |
 | constructor | ถ้ากว้างหรือยาว ≤ 0 จะ throw `IllegalArgumentException` |
+
+#### Production Code
+
+ไฟล์ `src/main/java/com/example/Rectangle.java`
+
+```java
+package com.example;
+
+public class Rectangle {
+
+    private final double width;
+    private final double length;
+
+    public Rectangle(double width, double length) {
+        if (width <= 0 || length <= 0) {
+            throw new IllegalArgumentException("ความกว้างและความยาวต้องมากกว่า 0");
+        }
+        this.width = width;
+        this.length = length;
+    }
+
+    public double getWidth() {
+        return width;
+    }
+
+    public double getLength() {
+        return length;
+    }
+
+    /** พื้นที่ = กว้าง x ยาว */
+    public double area() {
+        return width * length;
+    }
+
+    /** เส้นรอบรูป = 2 x (กว้าง + ยาว) */
+    public double perimeter() {
+        return 2 * (width + length);
+    }
+
+    /** เป็นสี่เหลี่ยมจัตุรัสหรือไม่ */
+    public boolean isSquare() {
+        return Double.compare(width, length) == 0;
+    }
+}
+```
+
+#### Test Cases
+
+| ID | Method | Input (กว้าง, ยาว) | Expected | ประเภท |
+| -- | ------ | ------------------ | -------- | ------ |
+| RC01 | area | 5, 4 | 20.0 | Normal |
+| RC02 | area | 2.5, 4.2 | 10.5 | Decimal |
+| RC03 | area | 1, 1 / 2, 3 / 10, 10 / 0.5, 4 | 1 / 6 / 100 / 2 | Parameterized (4 ชุด) |
+| RC04 | perimeter | 5, 4 | 18.0 | Normal |
+| RC05 | isSquare | 5, 5 | true | Normal |
+| RC06 | isSquare | 5, 4 | false | Normal |
+| RC07 | getWidth / getLength | 3, 7 | 3 และ 7 | Getter |
+| RC08 | constructor | กว้าง = 0, -1, -99.5 | `IllegalArgumentException` | Invalid (3 ชุด) |
+| RC09 | constructor | ยาว = 0, -1, -99.5 | `IllegalArgumentException` | Invalid (3 ชุด) |
+
+#### Test Code
+
+ไฟล์ `src/test/java/com/example/RectangleTest.java`
+
+```java
+package com.example;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+class RectangleTest {
+
+    private static final double DELTA = 0.0001;
+
+    @Test
+    @DisplayName("คำนวณพื้นที่ได้ถูกต้อง")
+    void areaShouldBeWidthTimesLength() {
+        Rectangle r = new Rectangle(5, 4);
+        assertEquals(20.0, r.area(), DELTA);
+    }
+
+    @Test
+    @DisplayName("คำนวณพื้นที่ของเลขทศนิยมได้ถูกต้อง")
+    void areaWithDecimals() {
+        Rectangle r = new Rectangle(2.5, 4.2);
+        assertEquals(10.5, r.area(), DELTA);
+    }
+
+    @Test
+    @DisplayName("คำนวณเส้นรอบรูปได้ถูกต้อง")
+    void perimeterShouldBeCorrect() {
+        Rectangle r = new Rectangle(5, 4);
+        assertEquals(18.0, r.perimeter(), DELTA);
+    }
+
+    @ParameterizedTest(name = "กว้าง {0} x ยาว {1} = พื้นที่ {2}")
+    @CsvSource({
+            "1, 1, 1",
+            "2, 3, 6",
+            "10, 10, 100",
+            "0.5, 4, 2"
+    })
+    void areaWithManyInputs(double width, double length, double expected) {
+        assertEquals(expected, new Rectangle(width, length).area(), DELTA);
+    }
+
+    @Test
+    @DisplayName("กว้างเท่ากับยาวต้องเป็นสี่เหลี่ยมจัตุรัส")
+    void shouldBeSquare() {
+        assertTrue(new Rectangle(5, 5).isSquare());
+    }
+
+    @Test
+    @DisplayName("กว้างไม่เท่ากับยาวต้องไม่ใช่สี่เหลี่ยมจัตุรัส")
+    void shouldNotBeSquare() {
+        assertFalse(new Rectangle(5, 4).isSquare());
+    }
+
+    @Test
+    @DisplayName("getter คืนค่าที่ส่งเข้าไปใน constructor")
+    void gettersShouldReturnConstructorValues() {
+        Rectangle r = new Rectangle(3, 7);
+        assertAll(
+                () -> assertEquals(3, r.getWidth(), DELTA),
+                () -> assertEquals(7, r.getLength(), DELTA)
+        );
+    }
+
+    @ParameterizedTest(name = "ความกว้าง {0} ต้อง throw exception")
+    @ValueSource(doubles = {0, -1, -99.5})
+    void invalidWidthShouldThrow(double width) {
+        assertThrows(IllegalArgumentException.class, () -> new Rectangle(width, 5));
+    }
+
+    @ParameterizedTest(name = "ความยาว {0} ต้อง throw exception")
+    @ValueSource(doubles = {0, -1, -99.5})
+    void invalidLengthShouldThrow(double length) {
+        assertThrows(IllegalArgumentException.class, () -> new Rectangle(5, length));
+    }
+}
+```
+
+#### รันเฉพาะ RectangleTest
+
+```bash
+mvn test -Dtest=RectangleTest
+```
+
+ผลที่คาดว่าจะได้ (รวม 16 test = 6 test ปกติ + 4 ชุดจาก `areaWithManyInputs` + 3 ชุดจาก `invalidWidthShouldThrow` + 3 ชุดจาก `invalidLengthShouldThrow`):
+
+```text
+Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
+BUILD SUCCESS
+```
 
 ## สรุปความรู้ที่ใช้ในโปรเจกต์
 
