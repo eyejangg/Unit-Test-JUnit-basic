@@ -1,5 +1,7 @@
 # Unit-Test-JUnit-basic
 
+[![Java Unit Tests](https://github.com/eyejangg/Unit-Test-JUnit-basic/actions/workflows/unit-test.yml/badge.svg)](https://github.com/eyejangg/Unit-Test-JUnit-basic/actions/workflows/unit-test.yml)
+
 โปรเจกต์ตัวอย่างสำหรับเรียนรู้การทำ **Unit Test เบื้องต้นด้วย JUnit 5** ในภาษา Java โดยใช้ Maven เป็นตัวจัดการโปรเจกต์
 
 อ้างอิงเนื้อหาจากบทความ [Unit Test เบื้องต้นด้วย JUnit](https://seblog.senpru.com/unit-test-junit)
@@ -13,11 +15,14 @@
 | JUnit Jupiter | 5.10.2 |
 | maven-compiler-plugin | 3.13.0 |
 | maven-surefire-plugin | 3.5.2 |
+| GitHub Actions | JDK 21 (Temurin) |
 
 ## โครงสร้างโปรเจกต์
 
 ```text
-junit-demo/
+Unit-Test-JUnit-basic/
+├── .github/workflows/
+│   └── unit-test.yml              # รัน test อัตโนมัติด้วย GitHub Actions
 ├── pom.xml
 └── src/
     ├── main/java/com/example/
@@ -72,10 +77,10 @@ mvn test -Dtest="CalculatorTest,RectangleTest"
 > **หมายเหตุสำหรับ PowerShell:** ถ้าคำสั่งมีเครื่องหมาย `#` หรือ `,` ให้ใส่เครื่องหมายคำพูดครอบ เช่น
 > `mvn test "-Dtest=RectangleTest#areaShouldBeWidthTimesLength"`
 
-เมื่อผ่านทั้งหมดจะเห็นผลลัพธ์ประมาณนี้:
+เมื่อผ่านทั้งหมดจะเห็นผลลัพธ์ประมาณนี้ (รวม 24 test = `CalculatorTest` 8 + `RectangleTest` 16):
 
 ```text
-Tests run: ..., Failures: 0, Errors: 0, Skipped: 0
+Tests run: 24, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
@@ -343,9 +348,9 @@ void testAdd() {
 - ใช้ JaCoCo วัด coverage แต่ coverage สูงไม่ได้รับประกันว่าโค้ดถูกต้อง
 - รัน test ใน CI ทุกครั้งที่ push หรือเปิด pull request
 
-## CI ด้วย GitHub Actions (ตัวเลือกเสริม)
+## CI ด้วย GitHub Actions
 
-สร้างไฟล์ `.github/workflows/unit-test.yml` เพื่อให้รัน test อัตโนมัติทุกครั้งที่ push หรือ pull request
+โปรเจกต์นี้มีไฟล์ `.github/workflows/unit-test.yml` ที่รัน test อัตโนมัติทุกครั้งที่ push หรือเปิด pull request ดูผลได้ที่แท็บ [Actions](https://github.com/eyejangg/Unit-Test-JUnit-basic/actions)
 
 ```yaml
 name: Java Unit Tests
@@ -354,14 +359,23 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
           cache: maven
       - run: mvn -B test
 ```
+
+## ประวัติเวอร์ชัน
+
+| เวอร์ชัน | สิ่งที่เปลี่ยนแปลง |
+| -------- | ------------------ |
+| [v0.0.4](https://github.com/eyejangg/Unit-Test-JUnit-basic/tree/v0.0.4) | อัปเกรด `pom.xml` และ README เป็น Java 21 |
+| [v0.0.3](https://github.com/eyejangg/Unit-Test-JUnit-basic/tree/v0.0.3) | เปลี่ยน JDK ใน GitHub Actions จาก 17 เป็น 21 |
+| [v.0.0.2](https://github.com/eyejangg/Unit-Test-JUnit-basic/tree/v.0.0.2) | เพิ่ม GitHub Actions สำหรับรัน unit test |
+| [v0.0.1](https://github.com/eyejangg/Unit-Test-JUnit-basic/tree/v0.0.1) | เวอร์ชันแรก มี Calculator และ Rectangle พร้อม unit test |
 
 ## แบบฝึกหัด
 
