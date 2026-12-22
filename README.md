@@ -8,7 +8,7 @@
 
 | เครื่องมือ | เวอร์ชัน |
 | ---------- | -------- |
-| Java (JDK) | 17 |
+| Java (JDK) | 21 |
 | Maven | 3.x |
 | JUnit Jupiter | 5.10.2 |
 | maven-compiler-plugin | 3.13.0 |
@@ -30,7 +30,7 @@ junit-demo/
 
 ## สิ่งที่ต้องมี
 
-- JDK 17 ขึ้นไป
+- JDK 21 ขึ้นไป
 - Apache Maven
 
 ตรวจสอบการติดตั้ง:
@@ -358,7 +358,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
       - run: mvn -B test
 ```
